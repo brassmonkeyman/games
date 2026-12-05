@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games</title>
+<meta name="description" content="Little browser games to play on your phone or computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheeky arcade foyer, same family as The Jam Session
+   IDEA: a row of arcade cabinets; each game is a lit-up cabinet with its screen showing
+   PICTURE: each game's real screenshot framed in a marquee-bulb cabinet
+   COLOUR and TYPE: banana-yellow ground (deep green at night), club-red marquees; Shrikhand titles, Nunito text
+   LAYOUT: title band, then a responsive grid of cabinets, with a coming-soon slot at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#10281e);--ink:light-dark(#22190a,#fff3d1);--card:light-dark(#fff7d9,#183a2b);--soft:light-dark(#22190a99,#fff3d1aa);--club:#b8322a;--bulb:#fff3b0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{padding-block:clamp(32px,6vw,72px) clamp(20px,3vw,36px)}
+.sign{display:inline-block;padding:14px 26px 16px;border-radius:22px;border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);background:radial-gradient(circle at 40% 35%,#fff 0 1.5px,var(--bulb) 2px 3.5px,transparent 4.5px) 0 0/20px 20px,linear-gradient(#d0463c,#8f2019)}
+.sign h1{margin:0;padding:6px 22px 10px;border-radius:12px;background:#2a0f0c;color:#ffd84d;font:400 clamp(40px,8vw,64px)/1.05 Shrikhand,Georgia,serif;text-shadow:0 0 18px #ffb80080;text-wrap:balance}
+.lede{margin:22px 0 0;font-size:18px;max-width:52ch}
+</style>
+<header class="wrap head">
+  <div class="sign"><h1>Games</h1></div>
+  <p class="lede">Little browser games for your phone or computer. Pick one, press play, nothing to install.</p>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px;padding-bottom:56px}
+.cab{display:flex;flex-direction:column;background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);overflow:hidden;transition:transform .15s}
+.cab:hover{transform:translateY(-3px)}
+.screen{display:block;margin:12px 12px 0;padding:10px;border-radius:16px;background:radial-gradient(circle at 40% 35%,#fff 0 1.2px,var(--bulb) 1.6px 3px,transparent 3.8px) 0 0/16px 16px,linear-gradient(#d0463c,#8f2019);border:3px solid var(--ink)}
+.screen img{display:block;width:100%;aspect-ratio:400/260;object-fit:cover;border-radius:8px;border:2px solid #2a0f0c;background:#2a0f0c}
+.body{display:flex;flex-direction:column;gap:10px;padding:16px 18px 18px;flex:1}
+.body h2{margin:0;font:400 28px/1.1 Shrikhand,Georgia,serif}
+.body p{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tags span{font-size:13px;font-weight:800;padding:2px 10px;border-radius:12px;border:2px solid var(--ink)}
+.play{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:24px;border:3px solid #22190a;background:linear-gradient(#ffe27a,#f5c518);color:#22190a;font-weight:900;font-size:17px;text-decoration:none;box-shadow:0 4px 0 #22190a}
+.play:hover{filter:brightness(1.05)}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 #22190a}
+.play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.soon{display:grid;place-items:center;text-align:center;min-height:200px;border:3px dashed var(--soft);border-radius:22px;color:var(--soft);padding:24px}
+.soon b{display:block;font:400 26px/1.1 Shrikhand,Georgia,serif;margin-bottom:6px}
+</style>
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+.foot{padding-block:22px 36px;border-top:3px solid var(--ink);font-size:14px;color:var(--soft)}
+</style>
+<footer class="wrap foot">
+  Source code on <a href="https://github.com/brassmonkeyman/games">GitHub</a>.
+</footer>
+
+<script>
+{
+const GAMES=[
+  {slug:'jam-session',title:'The Jam Session',thumb:'jam-session/thumb.jpg',
+   blurb:'Dizzy the trumpet-playing gorilla is after bananas. Crack eight puzzle rooms by playing the right tunes, from a chatty parrot to a trumpet duel.',
+   tags:['Puzzle','Music','8 rooms','Easy and Hard']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('grid').innerHTML=GAMES.map(g=>`
+  <article class="cab">
+    <a class="screen" href="${esc(g.slug)}/" tabindex="-1" aria-hidden="true"><img src="${esc(g.thumb)}" alt="" loading="lazy"></a>
+    <div class="body">
+      <h2>${esc(g.title)}</h2>
+      <p>${esc(g.blurb)}</p>
+      <div class="tags">${g.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+      <a class="play" href="${esc(g.slug)}/">Play &#9654;</a>
+    </div>
+  </article>`).join('')+`<div class="soon"><div><b>More coming soon</b>Another game is warming up backstage.</div></div>`;
+}
+</script>
+</body>
+</html>

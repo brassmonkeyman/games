@@ -1,7 +1,15 @@
 # Games
 
-Browser games. Each one lives in its own folder and runs by opening its `index.html`.
+Browser games. Play them at **https://brassmonkeyman.github.io/games/**.
+
+Each game lives in its own folder and runs by opening its `index.html`. The menu page (`index.html` in the top folder) lists every game.
 
 | Game | Description |
 | --- | --- |
 | [The Jam Session](jam-session/) | Help Dizzy the trumpet-playing gorilla steal bananas by playing the right tunes. Eight puzzle rooms, Easy and Hard modes. |
+
+## Adding a game
+
+1. Put the game in its own folder, with an `index.html` and a `thumb.jpg` screenshot (about 960 × 625).
+2. Add an entry to the `GAMES` list near the bottom of the top-level `index.html`.
+3. Add a row to the table above.
