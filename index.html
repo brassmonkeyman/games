@@ -70,7 +70,10 @@ a{color:inherit}
 const GAMES=[
   {slug:'jam-session',title:'The Jam Session',thumb:'jam-session/thumb.jpg',
    blurb:'Dizzy the trumpet-playing gorilla is after bananas. Crack eight puzzle rooms by playing the right tunes, from a chatty parrot to a trumpet duel.',
-   tags:['Puzzle','Music','8 rooms','Easy and Hard']}
+   tags:['Puzzle','Music','8 rooms','Easy and Hard']},
+  {slug:'brass-monkey-heist',title:'The Brass Monkey Heist',thumb:'brass-monkey-heist/thumb.jpg',
+   blurb:'Dizzy sneaks through the Banana Republic Bank. Lure guards with low notes, smash glass and lamps with high ones, and sing the guard dogs to sleep.',
+   tags:['Stealth','5 levels','Joystick or keyboard']}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('grid').innerHTML=GAMES.map(g=>`

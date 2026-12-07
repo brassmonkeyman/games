@@ -7,6 +7,7 @@ Each game lives in its own folder and runs by opening its `index.html`. The menu
 | Game | Description |
 | --- | --- |
 | [The Jam Session](jam-session/) | Help Dizzy the trumpet-playing gorilla steal bananas by playing the right tunes. Eight puzzle rooms, Easy and Hard modes. |
+| [The Brass Monkey Heist](brass-monkey-heist/) | Top-down stealth: sneak Dizzy through the Banana Republic Bank using his trumpet to lure guards, smash lights and lull guard dogs. Five levels. |
 
 ## Adding a game
 
