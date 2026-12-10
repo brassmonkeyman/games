@@ -73,7 +73,10 @@ const GAMES=[
    tags:['Puzzle','Music','8 rooms','Easy and Hard']},
   {slug:'brass-monkey-heist',title:'The Brass Monkey Heist',thumb:'brass-monkey-heist/thumb.jpg',
    blurb:'Dizzy sneaks through the Banana Republic Bank. Lure guards with low notes, smash glass and lamps with high ones, and sing the guard dogs to sleep.',
-   tags:['Stealth','5 levels','Joystick or keyboard']}
+   tags:['Stealth','5 levels','Joystick or keyboard']},
+  {slug:'banana-groove',title:'Banana Groove',thumb:'banana-groove/thumb.jpg',
+   blurb:'Dizzy runs through the plantation on his own. Jump and blast in time with the band, grab the bananas, and keep the farmer asleep.',
+   tags:['Rhythm','4 stages','Tap or keyboard']}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('grid').innerHTML=GAMES.map(g=>`
