@@ -99,7 +99,7 @@ canvas{display:block;width:100%;touch-action:none}
 
 <script>
 {
-const W=640,H=360,GY=292,HX=200,DX=138;
+let W=640;const H=360,GY=292,HX=200,DX=138;
 const GOOD=.15,PERF=.075;
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
@@ -270,7 +270,7 @@ function setupStage(i){
 function ov(title,html,btns){
   $('#ovT').textContent=title;$('#ovP').innerHTML=html;
   const box=$('#ovBs');box.innerHTML='';
-  btns.forEach(([label,fn,alt])=>{const b=document.createElement('button');b.className='big'+(alt?' alt':'');b.textContent=label;b.addEventListener('click',()=>{initAudio();$('#ov').hidden=true;fn()});box.appendChild(b)});
+  btns.forEach(([label,fn,alt])=>{const b=document.createElement('button');b.className='big'+(alt?' alt':'');b.textContent=label;b.addEventListener('click',()=>{if(window.__fsAuto)window.__fsAuto();initAudio();$('#ov').hidden=true;fn()});box.appendChild(b)});
   $('#ov').hidden=false;const f=box.querySelector('button');if(f)setTimeout(()=>f.focus({preventScroll:true}),30);
 }
 async function begin(){
@@ -367,13 +367,18 @@ function tick(dt){
 /* ---------- drawing ---------- */
 let SC=1,dpr=1;
 function resize(){
-  const w=$('#screen').clientWidth;dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr);cv.style.height=(w*H/W)+'px';SC=cv.width/W;
+  const sc=$('#screen'),fs=document.documentElement.classList.contains('fs');
+  const cw=sc.clientWidth,ch=sc.clientHeight;
+  W=fs?Math.max(640,Math.round(H*cw/Math.max(1,ch))):640;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const cssH=cw*H/W;
+  cv.width=Math.round(cw*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px';SC=cv.width/W;
+  if(window.__fsPortrait&&window.__fsPortrait()&&state==='play')pause();
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function el(x,y,rx,ry,col,rot=0){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()}
 function rep(period,par,sc,fn){const o=((sc*par)%period+period)%period;for(let x=-o-period;x<W+period;x+=period)fn(x,Math.round((x+o+sc*par)/period))}
-const STARSPOS=Array.from({length:40},(_,i)=>[(i*97)%640,(i*53)%190,.6+(i%3)*.5]);
+const STARSPOS=Array.from({length:70},(_,i)=>[(i*97)%1200,(i*53)%190,.6+(i%3)*.5]);
 function hills(sc,par,base,amp,col){
   ctx.beginPath();ctx.moveTo(0,GY);
   for(let x=0;x<=W;x+=8){const u=x+sc*par;ctx.lineTo(x,base-(Math.sin(u*.012)*amp+Math.sin(u*.031)*amp*.45))}
@@ -598,49 +603,68 @@ window.__groove={get S(){return{state,mode,stage,score,combo,hits,misses,ghosts,
 }
 </script>
 <style>
-/* full screen layouts */
-html.fs,html.fs body{height:100%;overflow:hidden}
-html.fs .wrap{max-width:none;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+/* full screen play */
+html.fs,html.fs body{height:100%;overflow:hidden;background:#000}
+html.fs .wrap{position:fixed;inset:0;max-width:none;padding:0;margin:0}
 html.fs .back,html.fs .top,html.fs .how{display:none}
-html.fs .tools{margin:0;gap:8px}
-html.fs .btn{min-height:40px}
-html.fs .wrap{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m" "a" "t"}
-html.fs .say,html.fs .how{display:none}
-html.fs .marquee{grid-area:m}
-html.fs .acts{grid-area:a;margin:0}
-html.fs .act{min-height:0}
-html.fs .tools{grid-area:t}
-@media (orientation:landscape){
- html.fs .wrap{grid-template-columns:minmax(96px,1fr) auto minmax(96px,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"j m b" "j t b"}
- html.fs .acts{display:contents}
- html.fs #bJump{grid-area:j}
- html.fs #bBlast{grid-area:b}
- html.fs .marquee{width:min(calc(100vw - 240px),calc((100dvh - 150px)*16/9 + 36px));align-self:center}
- html.fs .tools{justify-content:center}
-}
+html.fs .btn{min-height:38px;padding:0 12px;font-size:13px;box-shadow:0 2px 0 var(--ink)}
+.rot{display:none}
+@media (orientation:portrait){html.fs .rot{display:grid}}
+.rot{position:fixed;inset:0;z-index:50;place-items:center;text-align:center;background:#10161f;color:#fff;padding:24px}
+.rot .btn{color:#22190a;font-size:15px;min-height:44px}
+.rot div{display:grid;gap:10px;justify-items:center}
+.rot b{font:400 26px/1.1 Shrikhand,Georgia,serif}
+.rot span{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.rot b::before{content:"\21BB ";display:inline-block;animation:rotspin 2.4s ease-in-out infinite}@keyframes rotspin{0%,60%,100%{transform:rotate(0)}30%{transform:rotate(-90deg)}}}
+html.fs .marquee{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:#000;box-shadow:none}
+html.fs .screen{position:absolute;top:0;bottom:0;left:env(safe-area-inset-left);right:env(safe-area-inset-right);border:0;border-radius:0;display:grid;place-items:center;background:#000}
+html.fs .ov{border-radius:0}
+html.fs .say,html.fs #restartB,html.fs .off{display:none}
+html.fs .acts{display:contents}
+html.fs .act{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));width:min(28vw,250px);height:68px;min-height:0;opacity:.6;z-index:1;box-shadow:inset 0 3px 0 #ffffff66,0 3px 0 var(--ink)}
+html.fs .act small,html.fs .act kbd{display:none}
+html.fs .act b{font-size:24px}
+html.fs .act.on{opacity:.92;transform:translateY(3px)}
+html.fs #bJump{left:max(12px,env(safe-area-inset-left))}
+html.fs #bBlast{right:max(12px,env(safe-area-inset-right))}
+html.fs .tools{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;z-index:1;gap:8px}
+@media (max-height:480px){.card{padding:10px 14px;max-width:560px}.card h2{font-size:22px;margin-bottom:4px}.card p{font-size:13px;margin-bottom:8px}.card ul{columns:2;column-gap:18px;font-size:12.5px;margin-bottom:8px}.card .big-stars{font-size:22px;margin-bottom:2px}.card .stat{font-size:13px;grid-template-columns:1fr auto 1fr auto;margin-bottom:8px}.big{min-height:42px}}
 </style>
 <script>
-/* Full screen: real Fullscreen API where available (desktop, Android, iPad),
-   otherwise a CSS-only full-window mode (iPhone Safari has no Fullscreen API for pages). */
+/* Full screen play. Real Fullscreen API + landscape lock where the browser allows it;
+   otherwise a CSS full-window mode (iPhone Safari). Starts automatically when you press a game's
+   Start / Next / Retry button, until you choose Exit (remembered across the three games). */
 {
-const root=document.documentElement,fsB=document.getElementById('fsB');
+const root=document.documentElement,fsB=document.getElementById('fsB'),KEY='gamesFsAuto';
 const canReal=!!(root.requestFullscreen||root.webkitRequestFullscreen);
 let real=false;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-function sync(){const on=root.classList.contains('fs');fsB.textContent=on?'Exit full screen':'Full screen';fsB.setAttribute('aria-pressed',on?'true':'false');window.dispatchEvent(new Event('resize'))}
+const isOn=()=>root.classList.contains('fs');
+const auto=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}};
+const setAuto=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}};
+function sync(){const on=isOn();fsB.textContent=on?'Exit':'Full screen';fsB.setAttribute('aria-pressed',on?'true':'false');window.dispatchEvent(new Event('resize'))}
 async function enter(){
-  root.classList.add('fs');real=false;
+  if(isOn())return;
+  root.classList.add('fs');real=false;sync();
   try{if(canReal){await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen());real=!!fsEl()}}catch(e){}
+  try{if(real&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
   sync();
 }
 function leave(){
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
   if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
   root.classList.remove('fs');real=false;sync();
 }
-fsB.addEventListener('click',()=>root.classList.contains('fs')?leave():enter());
-const onChange=()=>{if(real&&!fsEl()){root.classList.remove('fs');real=false}sync()};
+fsB.addEventListener('click',()=>{if(isOn()){setAuto(false);leave()}else{setAuto(true);enter()}});
+const onChange=()=>{if(real&&!fsEl()){root.classList.remove('fs');real=false;setAuto(false)}sync()};
 document.addEventListener('fullscreenchange',onChange);
 document.addEventListener('webkitfullscreenchange',onChange);
+const rot=document.createElement('div');rot.className='rot';
+rot.innerHTML='<div><b>Turn your device sideways</b><span>This game plays in landscape.</span><button class="btn" type="button">Exit full screen</button></div>';
+rot.querySelector('button').addEventListener('click',()=>{setAuto(false);leave()});
+document.body.appendChild(rot);
+window.__fsAuto=()=>{if(auto()&&!isOn())enter()};
+window.__fsPortrait=()=>isOn()&&window.innerHeight>window.innerWidth;
 }
 </script>
 </body>

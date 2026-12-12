@@ -12,7 +12,7 @@ Play it at **https://brassmonkeyman.github.io/games/banana-groove/**.
 - Perfect hits (within 75 ms) score more than good hits (within 150 ms). Combos raise your multiplier up to x4.
 - A missed note, or a tap with no note nearby, pushes the **farmer** meter up and turns the music sour. Perfect hits push him back. If it fills, he wakes up and you start the stage again.
 - Golden pints are worth bonus points and calm the farmer right down.
-- Press Full screen for a bigger view: Jump and Blast move to the sides in landscape. Pause with P or Escape. Use the Timing buttons to shift the judging window by up to 200 ms if your audio is delayed.
+- Pressing Start (or Next stage, Retry) switches to full screen landscape, with Jump and Blast as big buttons in the bottom corners. Press Exit to turn that off. Pause with P or Escape. Use the Timing buttons to shift the judging window by up to 200 ms if your audio is delayed.
 
 ## Stages
 
