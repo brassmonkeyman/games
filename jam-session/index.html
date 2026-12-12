@@ -189,6 +189,7 @@ h1{font:400 clamp(32px,6vw,48px)/1.05 Shrikhand,Georgia,serif;margin:0}
   <button class="btn" id="resetB">Restart room</button>
   <button class="btn" id="modeB">Mode: Easy</button>
   <button class="btn" id="notesB">Notes: 8</button>
+  <button class="btn" id="fsB" aria-pressed="false">Full screen</button>
   <button class="btn" id="soundB">Sound: on</button>
 </div>
 <p class="how">Tap anything in a room to look closer. Every room shuffles its puzzle each time you play, so no two runs are the same. Play notes with the buttons, or on a keyboard press C to B (or 1 to 8), and K for high C. Prefer it simpler? Switch Notes to 4 and you get just C, D, E and G. Each note costs breath; run out and Dizzy has to stop for a gasp. Hard mode has longer tunes and clues you have to hear rather than see, and it keeps its own progress.</p>
@@ -580,6 +581,53 @@ requestAnimationFrame(tick);
 
 loadRoom(firstOpen());
 ov("The Jam Session","Dizzy the gorilla has a trumpet, a taste for bananas and a fondness for a pint. Each room hides one banana: tap things for clues, then play the right tune below.","Start jamming",()=>{trumpet(392,.3)});
+}
+</script>
+<style>
+/* full screen layouts */
+html.fs,html.fs body{height:100%;overflow:hidden}
+html.fs .wrap{max-width:none;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+html.fs .back,html.fs .top,html.fs .how{display:none}
+html.fs .tools{margin:0;gap:8px}
+html.fs .btn{min-height:40px}
+html.fs .wrap{grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"m" "s" "r" "k" "t"}
+html.fs .marquee{grid-area:m}
+html.fs .say{grid-area:s;margin:0;min-height:0;padding:8px 12px;font-size:15px}
+html.fs .row{grid-area:r;margin:0}
+html.fs .keys{grid-area:k;grid-auto-rows:minmax(0,1fr);min-height:0}
+html.fs .keys .key{height:auto;min-height:0}
+html.fs .tools{grid-area:t}
+@media (orientation:landscape){
+ html.fs .wrap{grid-template-columns:minmax(0,1fr) minmax(250px,40%);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m r" "m k" "s t"}
+ html.fs .marquee{width:min(100%,calc((100dvh - 170px)*400/260 + 36px));justify-self:center;align-self:start}
+ html.fs .row{align-self:end}
+ html.fs .tools{gap:6px}
+ html.fs .btn{font-size:13px;padding:0 10px;min-height:38px}
+ html.fs .say{font-size:14px;padding:6px 10px}
+}
+</style>
+<script>
+/* Full screen: real Fullscreen API where available (desktop, Android, iPad),
+   otherwise a CSS-only full-window mode (iPhone Safari has no Fullscreen API for pages). */
+{
+const root=document.documentElement,fsB=document.getElementById('fsB');
+const canReal=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+let real=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function sync(){const on=root.classList.contains('fs');fsB.textContent=on?'Exit full screen':'Full screen';fsB.setAttribute('aria-pressed',on?'true':'false');window.dispatchEvent(new Event('resize'))}
+async function enter(){
+  root.classList.add('fs');real=false;
+  try{if(canReal){await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen());real=!!fsEl()}}catch(e){}
+  sync();
+}
+function leave(){
+  if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+  root.classList.remove('fs');real=false;sync();
+}
+fsB.addEventListener('click',()=>root.classList.contains('fs')?leave():enter());
+const onChange=()=>{if(real&&!fsEl()){root.classList.remove('fs');real=false}sync()};
+document.addEventListener('fullscreenchange',onChange);
+document.addEventListener('webkitfullscreenchange',onChange);
 }
 </script>
 </body>

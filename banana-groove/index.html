@@ -90,6 +90,7 @@ canvas{display:block;width:100%;touch-action:none}
 <div class="tools">
   <button class="btn" id="restartB">Restart stage</button>
   <button class="btn" id="pauseB">Pause</button>
+  <button class="btn" id="fsB" aria-pressed="false">Full screen</button>
   <button class="btn" id="soundB">Sound: on</button>
   <span class="off">Timing <button class="btn" id="offM" aria-label="Earlier">&minus;</button><span id="offV">0 ms</span><button class="btn" id="offP" aria-label="Later">+</button></span>
 </div>
@@ -594,6 +595,52 @@ offUI();
 let start=0;while(start<STAGES.length-1&&save.stars[start]>0)start++;
 resize();setupStage(start);requestAnimationFrame(frame);
 window.__groove={get S(){return{state,mode,stage,score,combo,hits,misses,ghosts,farmer,bananas,perfects,maxCombo}},get notes(){return notes},songTime,press,setupStage,begin,get STG(){return STG},get clearTime(){return clearTime}};
+}
+</script>
+<style>
+/* full screen layouts */
+html.fs,html.fs body{height:100%;overflow:hidden}
+html.fs .wrap{max-width:none;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+html.fs .back,html.fs .top,html.fs .how{display:none}
+html.fs .tools{margin:0;gap:8px}
+html.fs .btn{min-height:40px}
+html.fs .wrap{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m" "a" "t"}
+html.fs .say,html.fs .how{display:none}
+html.fs .marquee{grid-area:m}
+html.fs .acts{grid-area:a;margin:0}
+html.fs .act{min-height:0}
+html.fs .tools{grid-area:t}
+@media (orientation:landscape){
+ html.fs .wrap{grid-template-columns:minmax(96px,1fr) auto minmax(96px,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"j m b" "j t b"}
+ html.fs .acts{display:contents}
+ html.fs #bJump{grid-area:j}
+ html.fs #bBlast{grid-area:b}
+ html.fs .marquee{width:min(calc(100vw - 240px),calc((100dvh - 150px)*16/9 + 36px));align-self:center}
+ html.fs .tools{justify-content:center}
+}
+</style>
+<script>
+/* Full screen: real Fullscreen API where available (desktop, Android, iPad),
+   otherwise a CSS-only full-window mode (iPhone Safari has no Fullscreen API for pages). */
+{
+const root=document.documentElement,fsB=document.getElementById('fsB');
+const canReal=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+let real=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function sync(){const on=root.classList.contains('fs');fsB.textContent=on?'Exit full screen':'Full screen';fsB.setAttribute('aria-pressed',on?'true':'false');window.dispatchEvent(new Event('resize'))}
+async function enter(){
+  root.classList.add('fs');real=false;
+  try{if(canReal){await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen());real=!!fsEl()}}catch(e){}
+  sync();
+}
+function leave(){
+  if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+  root.classList.remove('fs');real=false;sync();
+}
+fsB.addEventListener('click',()=>root.classList.contains('fs')?leave():enter());
+const onChange=()=>{if(real&&!fsEl()){root.classList.remove('fs');real=false}sync()};
+document.addEventListener('fullscreenchange',onChange);
+document.addEventListener('webkitfullscreenchange',onChange);
 }
 </script>
 </body>

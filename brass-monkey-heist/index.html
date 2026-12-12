@@ -104,6 +104,7 @@ canvas{display:block;width:100%;touch-action:none}
 </div>
 <div class="tools">
   <button class="btn" id="restartB">Restart level</button>
+  <button class="btn" id="fsB" aria-pressed="false">Full screen</button>
   <button class="btn" id="soundB">Sound: on</button>
 </div>
 <p class="how">Grab every banana, then get to the exit. Stay out of the guards' yellow sight cones: in the dark they can only see you up close. Move with the joystick, or arrow keys / WASD. Trumpet: J low, K high, hold L for the lullaby (or 1, 2, 3).</p>
@@ -421,8 +422,8 @@ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 /* ---------- drawing ---------- */
 let S=1,dpr=1,vw=0,vh=0,cam={x:0,y:0};
 function resize(){
-  const w=$('#screen').clientWidth;const h=Math.round(Math.min(window.innerHeight*.58,Math.max(w*.66,300)));
-  dpr=Math.min(2,window.devicePixelRatio||1);cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);dk.width=cv.width;dk.height=cv.height;
+  const fs=document.documentElement.classList.contains('fs');const w=$('#screen').clientWidth;const h=fs?Math.max(120,$('#screen').clientHeight):Math.round(Math.min(window.innerHeight*.58,Math.max(w*.66,300)));
+  dpr=Math.min(2,window.devicePixelRatio||1);cv.style.height=fs?'':h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);dk.width=cv.width;dk.height=cv.height;
   const fit=Math.min(w/(Wt*T),h/(Ht*T+WH));S=Math.max(fit,(w<640?25:28)/T);vw=w/S;vh=h/S;
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -616,6 +617,57 @@ load(start);resize();
 say("Dizzy has a trumpet, a hat, and a plan. Mostly a hat.");
 requestAnimationFrame(frame);
 window.__heist={get s(){return{state,lv,player,guards,dogs,bananas,lamps,pints,exitT,breath,holding}},load,playLow,playHigh,startHold,stopHold,T};
+}
+</script>
+<style>
+/* full screen layouts */
+html.fs,html.fs body{height:100%;overflow:hidden}
+html.fs .wrap{max-width:none;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+html.fs .back,html.fs .top,html.fs .how{display:none}
+html.fs .tools{margin:0;gap:8px}
+html.fs .btn{min-height:40px}
+html.fs .wrap{grid-template-rows:minmax(0,1fr) auto auto auto;grid-template-areas:"v" "s" "p" "t"}
+html.fs .vault{grid-area:v;display:grid;min-height:0}
+html.fs .screen{min-height:0}
+html.fs #cv{position:absolute;left:0;top:0;width:100%;height:100%}
+html.fs .status{grid-area:s;margin:0}
+html.fs .say{min-height:0;padding:6px 12px;font-size:14px}
+html.fs .pad{grid-area:p;margin:0}
+html.fs .tools{grid-area:t}
+@media (orientation:landscape){
+ html.fs .wrap{grid-template-columns:minmax(120px,170px) minmax(0,1fr) minmax(130px,200px);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"j v n" "j s n" "j t n"}
+ html.fs .wrap{grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(130px,190px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"s v n" "j v n" "j t n"}
+ html.fs .status{align-self:start;gap:6px;flex-direction:column;align-items:stretch}
+ html.fs .breath{flex:none}
+ html.fs .say{flex:none;font-size:12.5px;line-height:1.3;padding:5px 10px;border-width:2px;box-shadow:none}
+ html.fs .pad{display:contents}
+ html.fs .joy{grid-area:j;align-self:end;justify-self:center}
+ html.fs .notes{grid-area:n;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+ html.fs .note{min-height:0}
+}
+</style>
+<script>
+/* Full screen: real Fullscreen API where available (desktop, Android, iPad),
+   otherwise a CSS-only full-window mode (iPhone Safari has no Fullscreen API for pages). */
+{
+const root=document.documentElement,fsB=document.getElementById('fsB');
+const canReal=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+let real=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function sync(){const on=root.classList.contains('fs');fsB.textContent=on?'Exit full screen':'Full screen';fsB.setAttribute('aria-pressed',on?'true':'false');window.dispatchEvent(new Event('resize'))}
+async function enter(){
+  root.classList.add('fs');real=false;
+  try{if(canReal){await (root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen());real=!!fsEl()}}catch(e){}
+  sync();
+}
+function leave(){
+  if(fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+  root.classList.remove('fs');real=false;sync();
+}
+fsB.addEventListener('click',()=>root.classList.contains('fs')?leave():enter());
+const onChange=()=>{if(real&&!fsEl()){root.classList.remove('fs');real=false}sync()};
+document.addEventListener('fullscreenchange',onChange);
+document.addEventListener('webkitfullscreenchange',onChange);
 }
 </script>
 </body>
